@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FarmXchange Portal Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped enterprise product for farmers, buyers, hubs and the State; calm, exact, confident
+   IDEA a live farm exchange control room, CTS-branded, with a Kadazandusun woven-diamond mark
+   PICTURE each role opens on its live working screen: sensor chart and field map, supply chart, weighbridge, network flow
+   COLOUR CTS navy dominant, CTS blue for data, CTS red only for alerts and the key mark; white panels on cool ground
+   TYPE Figtree 800 for figures and titles, Figtree 400-600 for text
+   LAYOUT laptop: sidebar + content grid; phone: top bar, content, bottom tab bar; login: brand panel + form */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f9,#070f26);--panel:light-dark(#ffffff,#0f1b3d);--panel2:light-dark(#f5f8fd,#14234d);--ink:light-dark(#0a1840,#e9eefc);--muted:light-dark(#56628a,#a3b3d9);--line:light-dark(#dfe5f1,#22356a);--navy:#002C83;--deep:#061744;--blue:#009DE4;--blueS:light-dark(#0072B5,#4DBDF0);--blueT:light-dark(#e3f4fc,#0e2f5c);--red:#EC001A;--redS:light-dark(#C40016,#ff6b7a);--redT:light-dark(#fde8ea,#3d0f1c);--ok:light-dark(#0f8a5f,#3fd39a);--okT:light-dark(#e3f6ee,#0d3328);--warn:light-dark(#a35f00,#ffc24d);--warnT:light-dark(#fff4e0,#3a2a08);--s1:light-dark(#002C83,#7f9cff);--s3:light-dark(#7FD0F2,#2f78ad);--s5:light-dark(#9aa6c2,#5d6b92);--sh:0 1px 2px rgba(10,24,64,.05),0 10px 28px -16px rgba(10,24,64,.25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+h1,h2,h3{letter-spacing:-.02em;margin:0}
+p{margin:0}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo b{color:var(--blue)}
+.mark{width:30px;height:30px;flex:none}
+/* login */
+.login{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100%}
+.brand{background:radial-gradient(120% 90% at 85% 70%,#0b2a7a 0%,#061744 55%,#030c2a 100%);color:#fff;position:relative;overflow:hidden;padding:36px max(4vw,20px);display:flex;flex-direction:column;gap:28px;justify-content:space-between}
+.brand svg.weave{position:absolute;right:-8%;bottom:-10%;width:78%;height:auto;pointer-events:none}
+.brand>*{position:relative}
+.brand h1{font-size:clamp(36px,4.2vw,54px);line-height:1.04;max-width:13ch;text-wrap:balance}
+.brand .lead{color:#c9d6f5;max-width:40ch;margin-top:14px;font-size:17px}
+.pillars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+.pil{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
+.pil .i{color:#4DBDF0;width:22px;height:22px;margin-top:2px}
+.pil b{display:block}.pil span{font-size:14px;color:#c9d6f5}
+.live{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.live div b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.live div span{font-size:14px;color:#c9d6f5}
+.livehd{font-size:14px;color:#c9d6f5;display:flex;align-items:center;gap:8px;width:100%}
+.pulse{width:9px;height:9px;border-radius:50%;background:#3fd39a;box-shadow:0 0 0 0 rgba(63,211,154,.6);animation:pu 2s infinite}
+@keyframes pu{70%{box-shadow:0 0 0 10px rgba(63,211,154,0)}100%{box-shadow:0 0 0 0 rgba(63,211,154,0)}}
+.formwrap{display:grid;place-items:center;padding:28px 20px;background:var(--panel)}
+.form{width:min(440px,100%)}
+.formtop{display:flex;justify-content:flex-end;margin-bottom:28px}
+.form h2{font-size:34px;line-height:1.1}
+.form .sub{color:var(--muted);margin:6px 0 20px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.role{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;text-align:left;min-height:72px;display:flex;gap:10px;align-items:flex-start;transition:border-color .15s,background .15s}
+.role .i{color:var(--blueS);margin-top:2px}
+.role strong{display:block;font-size:15px}.role span{font-size:13px;color:var(--muted)}
+.role:hover{border-color:var(--blue)}
+.role[aria-pressed=true]{border-color:var(--navy);background:var(--blueT);box-shadow:inset 0 0 0 1px var(--navy)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
+input:focus,select:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.check{display:flex;gap:8px;align-items:center;margin:0;font-weight:500}
+.check input{width:18px;height:18px}
+.link{color:var(--blueS);font-weight:600;background:none;border:0;padding:0;min-height:0}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{background:#0a3aa3}
+.btn.wide{width:100%;margin-top:18px;min-height:50px;font-size:17px}
+.btn.sm{padding:8px 14px;min-height:40px;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--blue);background:var(--blueT)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.55;cursor:default}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.secure{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:16px}
+.secure .i{width:16px;height:16px;color:var(--ok)}
+.lang{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:var(--panel)}
+.lang button{border:0;background:transparent;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;min-height:34px}
+.lang button[aria-pressed=true]{background:var(--navy);color:#fff}
+/* shell */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:10px max(1.6vw,16px);background:var(--deep);color:#fff;position:relative;z-index:5}
+.srch{flex:0 1 360px;position:relative;margin-left:16px}
+.srch input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff;padding-left:38px;min-height:40px}
+.srch input::placeholder{color:#a9b8e0}
+.srch .i{position:absolute;left:11px;top:10px;color:#a9b8e0}
+.srch ul{position:absolute;top:46px;left:0;right:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;list-style:none;margin:0;padding:6px;box-shadow:var(--sh)}
+.srch li button{width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:8px;min-height:40px}
+.srch li button:hover{background:var(--blueT)}
+.tr{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tr .lang{background:transparent;border-color:#33478a}.tr .lang button{color:#fff}.tr .lang button[aria-pressed=true]{background:var(--blue)}
+.ibtn{position:relative;width:42px;height:42px;border-radius:10px;border:1.5px solid #33478a;background:transparent;color:#fff;display:grid;place-items:center}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
+.me{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25}
+.av{width:38px;height:38px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:800;flex:none}
+.me small{color:#a9b8e0;display:block}
+.drop{position:absolute;right:max(1.6vw,16px);top:62px;width:min(380px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:8px}
+.drop h4{margin:6px 10px 8px;font-size:15px}
+.drop .n{display:flex;gap:10px;padding:10px;border-radius:10px;font-size:14px}
+.drop .n:hover{background:var(--panel2)}
+.drop .n .i{color:var(--redS);margin-top:2px}
+.drop .n small{display:block;color:var(--muted)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.navlbl{font-size:13px;color:var(--muted);padding:4px 12px 8px}
+nav button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:12px}
+nav button:hover{background:var(--panel2)}
+nav button[aria-current=true]{background:var(--blueT);color:var(--navy)}
+:root[data-theme=dark] nav button[aria-current=true]{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button[aria-current=true]{color:#fff}}
+.netcard{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);background:var(--panel2)}
+.netcard b{color:var(--ink);display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
+main{overflow:auto;padding:24px max(2.2vw,16px) 40px}
+.wrap{max-width:1320px;margin:0 auto}
+.h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.h h2{font-size:clamp(26px,2.8vw,34px);line-height:1.08}
+.h p{color:var(--muted);margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--blueT);color:var(--blueS);white-space:nowrap}
+.pill.r{background:var(--redT);color:var(--redS)}.pill.ok{background:var(--okT);color:var(--ok)}.pill.w{background:var(--warnT);color:var(--warn)}.pill.n{background:var(--panel2);color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--sh)}
+.card h3{font-size:17px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.k{font-size:13px;color:var(--muted)}
+.stack{display:grid;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:14px;margin-bottom:14px}
+.kpi{position:relative;overflow:hidden}
+.kpi .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi .i{color:var(--blueS)}
+.v{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;margin-top:4px}
+.v small{font-size:15px;font-weight:600;color:var(--muted)}
+.meter{height:7px;border-radius:99px;background:var(--panel2);margin-top:10px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:99px;transition:width .6s}
+.meter i.warn{background:var(--red)}
+.spark{display:block;width:100%;height:34px;margin-top:6px}
+.g21{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.g11{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.alert{display:flex;gap:14px;align-items:center;background:var(--redT);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);border-radius:16px;padding:14px 16px;margin-bottom:14px;flex-wrap:wrap}
+.alert>.i{color:var(--redS);width:26px;height:26px}
+.alert>div{flex:1 1 280px}
+.alert b{color:var(--redS)}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px Figtree,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.fig text.lb{fill:var(--ink);font-weight:700}
+.gl{stroke:var(--line);stroke-width:1}
+.band{fill:var(--blue);opacity:.1}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ai{background:linear-gradient(160deg,var(--deep),#0b2a7a);color:#fff;border:0}
+.ai .k{color:#b7c6ee}
+.ai hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:16px 0}
+.aihead{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.aihead .i{color:#4DBDF0}
+.ai .btn.ghost{color:#fff;border-color:rgba(255,255,255,.3);margin-top:14px}
+.big{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:2px 0 8px}
+.wx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{text-align:center;padding:10px 4px;border-radius:12px;background:var(--panel2);font-size:14px}
+.wd .i{width:26px;height:26px;color:var(--blueS);margin:4px auto}
+.wd b{display:block;font-size:16px}
+.wd small{color:var(--muted);display:block}
+.wd.rain .i{color:var(--navy)}
+:root[data-theme=dark] .wd.rain .i{color:#9fb4ff}
+.beds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px;background:var(--panel2);border-radius:14px;border:1px solid var(--line)}
+.bed{position:relative;border:0;border-radius:10px;min-height:64px;padding:8px;text-align:left;color:#0a1840;background:color-mix(in oklab,#009DE4 var(--m),#f6b54e);display:flex;flex-direction:column;justify-content:space-between;font-size:13px}
+.bed b{font-size:17px}
+.bed.sel{outline:3px solid var(--navy);outline-offset:2px}
+:root[data-theme=dark] .bed.sel{outline-color:#fff}
+.sdot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--navy)}
+.zl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.scl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.scl i{width:90px;height:10px;border-radius:99px;background:linear-gradient(in oklab 90deg,#f6b54e,#009DE4)}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.vrow:first-of-type{border-top:0}
+.sw{width:52px;height:30px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.sw[aria-checked=true]{background:var(--blue)}
+.sw[aria-checked=true] i{left:25px}
+.rule{font-size:15px}
+.if{font-weight:800;color:var(--blueS)}.then{font-weight:800;color:var(--redS)}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:52vh;overflow:auto;padding:4px 2px}
+.msg{max-width:80%;padding:11px 15px;border-radius:16px 16px 16px 4px;background:var(--panel2);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:var(--navy);color:#fff;border:0;border-radius:16px 16px 4px 16px}
+.msg img{display:block;max-width:220px;width:100%;border-radius:10px}
+.msg .src{font-size:12px;color:var(--muted);margin-top:6px}
+.typing{display:inline-flex;gap:4px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:ty 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{50%{opacity:.25;transform:translateY(-3px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;text-align:left}
+.chip:hover,.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blueT)}
+.ask{display:flex;gap:8px;align-items:center}
+.ask input{flex:1}
+.fileb{position:relative;overflow:hidden}
+.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.scroll{overflow-x:auto}
+.prog{display:flex;align-items:center;gap:8px;min-width:120px}
+.prog .meter{flex:1;margin:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.step{position:relative;padding-top:30px;font-size:14px}
+.step::before{content:"";position:absolute;top:12px;left:0;right:-6px;height:3px;background:var(--line)}
+.step.done::before{background:var(--ok)}
+.step i{position:absolute;top:2px;left:0;width:23px;height:23px;border-radius:50%;background:var(--panel);border:3px solid var(--line)}
+.step.done i{background:var(--ok);border-color:var(--ok)}
+.step b{display:block}
+.step small{color:var(--muted)}
+.offer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.offer:first-of-type{border-top:0}
+.offer b{display:block}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);min-height:44px;font-weight:700;border-left:1.5px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.scale{background:#071233;color:#7CE7B8;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px;border:1px solid #1b2b63}
+.scale b{font:800 clamp(34px,5vw,48px)/1 Figtree,system-ui;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.scale small{color:#9fb0d8;display:block;font-size:13px}
+.receipt{border:1.5px dashed var(--blueS);border-radius:16px;padding:18px;background:var(--blueT)}
+.receipt .ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--blueS) 25%,transparent)}
+.receipt .ln:first-of-type{border-top:0}
+.empty{display:grid;place-items:center;text-align:center;color:var(--muted);min-height:280px;border:1.5px dashed var(--line);border-radius:16px;padding:20px}
+.empty .i{width:40px;height:40px;margin:0 auto 10px;color:var(--s5)}
+.lorry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.lorry:first-of-type{border-top:0}
+.bars .bar{display:grid;grid-template-columns:100px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.bar .t{height:16px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--blue);border-radius:5px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 18px 30px}
+.tl li::before{content:"";position:absolute;left:8px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl li i{position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid var(--panel);box-shadow:0 0 0 1.5px var(--blue)}
+.tl li.r i{background:var(--red);box-shadow:0 0 0 1.5px var(--red)}
+.tl small{color:var(--muted);display:block}
+.dumb{display:grid;gap:12px}
+.db{display:grid;grid-template-columns:130px minmax(0,1fr) 80px;gap:10px;align-items:center}
+.db .t{height:28px;border-radius:7px;background:var(--panel2);overflow:hidden}
+.db .t i{display:block;height:100%;border-radius:7px}
+.hero{font-size:clamp(48px,6vw,72px);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ok)}
+.crop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}
+.crop .card b.v{display:block}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.al:first-of-type{border-top:0}
+.sample{font-size:13px;color:var(--muted);margin-top:22px;display:flex;gap:8px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(3,10,35,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.mbox{background:var(--panel);border-radius:18px;padding:22px;width:min(480px,100%);box-shadow:0 30px 80px -20px rgba(0,0,0,.5);max-height:90vh;overflow:auto}
+.mbox h3{font-size:22px;margin-bottom:6px}
+.mact{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:30;width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--deep);color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 16px 40px -12px rgba(0,0,0,.45);animation:tin .25s ease-out}
+.toast .i{color:#3fd39a}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+@media(max-width:1000px){.g21{grid-template-columns:1fr}}
+@media(max-width:860px){.login{grid-template-columns:1fr}.brand{gap:22px}.brand svg.weave{width:90%;right:-38%;bottom:-18%;opacity:.35}
+.app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+nav{position:fixed;bottom:0;left:0;right:0;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
+nav .navlbl,nav .netcard{display:none}
+nav button{flex:1 1 0;flex-direction:column;gap:3px;font-size:12px;padding:6px 2px;text-align:center;min-height:54px}
+main{padding-bottom:96px}.srch,.me{display:none}.top{gap:10px}.top .logo{font-size:20px}.top .logo .mark{width:24px;height:24px}.tr{gap:8px}.toasts{bottom:84px}}
+@media(max-width:600px){.g11{grid-template-columns:1fr}.pillars{display:none}.brand{padding-block:26px}.brand h1{font-size:34px}.live div b{font-size:24px}.live{gap:18px}.roles{grid-template-columns:1fr 1fr}.wx{grid-template-columns:repeat(4,minmax(0,1fr))}.wx .wd:nth-child(n+5){display:none}.beds{grid-template-columns:repeat(3,minmax(0,1fr))}.msg{max-width:92%}.bars .bar{grid-template-columns:84px minmax(0,1fr) 52px}.db{grid-template-columns:96px minmax(0,1fr) 64px}table{font-size:14px}th,td{padding:8px 6px}.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.v{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="login" id="login">
+  <div class="brand">
+    <svg class="weave" id="weave" viewBox="0 0 600 600" aria-hidden="true"></svg>
+    <div class="logo"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 1L29 15L15 29L1 15Z" fill="#009DE4"/><path d="M15 7L23 15L15 23L7 15Z" fill="#061744"/><path d="M15 11L19 15L15 19L11 15Z" fill="#EC001A"/></svg><span>Farm<b>Xchange</b></span></div>
+    <div>
+      <h1 data-t="hero"></h1>
+      <p class="lead" data-t="heroSub"></p>
+    </div>
+    <div class="pillars" id="pillars"></div>
+    <div class="live">
+      <div class="livehd"><i class="pulse"></i><span data-t="liveNow"></span></div>
+      <div><b data-count="2000">0</b><span data-t="st1"></span></div>
+      <div><b data-count="11840">0</b><span data-t="st2"></span></div>
+      <div><b data-count="2780">0</b><span data-t="st3"></span></div>
+    </div>
+  </div>
+  <div class="formwrap">
+    <form class="form" id="loginForm" novalidate>
+      <div class="formtop"><div class="lang" data-lang></div></div>
+      <h2 data-t="welcome"></h2>
+      <p class="sub" data-t="chooseRole"></p>
+      <div class="roles" id="roles"></div>
+      <label for="user" data-t="user"></label>
+      <input id="user" autocomplete="username">
+      <label for="pass" data-t="pass"></label>
+      <input id="pass" type="password" value="demo1234" autocomplete="current-password">
+      <div class="between"><label class="check" for="rem"><input type="checkbox" id="rem" checked><span data-t="remember"></span></label><button type="button" class="link" id="forgot" data-t="forgot"></button></div>
+      <button class="btn wide" type="submit" id="goBtn"><span data-t="signin"></span></button>
+      <div class="secure" id="secure"></div>
+      <p class="k" style="margin-top:6px" data-t="demoNote"></p>
+    </form>
+  </div>
+</section>
+
+<section class="app hide" id="app">
+  <header class="top">
+    <div class="logo"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 1L29 15L15 29L1 15Z" fill="#009DE4"/><path d="M15 7L23 15L15 23L7 15Z" fill="#061744"/><path d="M15 11L19 15L15 19L11 15Z" fill="#EC001A"/></svg><span>Farm<b>Xchange</b></span></div>
+    <div class="srch"><span id="srchIc"></span><input id="srch" autocomplete="off"><ul id="srchList" class="hide"></ul></div>
+    <div class="tr">
+      <div class="lang" data-lang></div>
+      <button class="ibtn" id="bell" aria-label="Notifications"><span id="bellIc"></span><span class="badge" id="bellN">3</span></button>
+      <div class="me"><span class="av" id="av"></span><div><b id="whoName"></b><small id="whoRole"></small></div></div>
+      <button class="ibtn" id="out"><span id="outIc"></span></button>
+    </div>
+    <div class="drop hide" id="drop"></div>
+  </header>
+  <nav id="nav" aria-label="Sections"></nav>
+  <main id="main"></main>
+</section>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+
+<script>
+{
+const D={
+en:{hero:'Grow more. Sell better. Get paid in 3 days.',heroSub:'One exchange for Sabah farmers, buyers, collection hubs and the Ministry.',p_sense:'Sense',p_senseD:'Field sensors on LoRaWAN',p_grow:'Grow',p_growD:'Feeding plans and automation',p_adv:'Advise',p_advD:'AI agronomist in BM and English',p_sell:'Sell',p_sellD:'FAMA, SAMA and buyer portals',liveNow:'Live across Sabah',st1:'farms connected',st2:'sensors reporting',st3:'tonnes under contract',welcome:'Welcome back',chooseRole:'Choose your role to open your workspace.',user:'Username',pass:'Password',remember:'Remember me',forgot:'Forgot password?',signin:'Log in',signingIn:'Signing in…',secure:'Secured by CTS Horizon · data hosted in Malaysia',demoNote:'Demo portal with sample data. Any password works.',forgotT:'Password reset is turned off in this demo.',
+farmer:'Farmer',farmerD:'Sensors, advice, sales',buyer:'Buyer',buyerD:'FAMA, retailers, hotels',hub:'Collection hub',hubD:'Weigh, grade, dispatch',ministry:'Ministry',ministryD:'State-wide view',
+dash:'Dashboard',field:'Field',advisor:'AI advisor',plan:'Plan',market:'Sales',supply:'Supply',prices:'Prices',orders:'Orders',trace:'Trace',queue:'Arrivals',weigh:'Weigh',dispatch:'Dispatch',overview:'Overview',network:'Network',pilot:'Pilot',alerts:'Alerts',
+menu:'Workspace',searchPh:'Search screens',notif:'Notifications',signout:'Log out',sample:'Demo with sample data. Not connected to live farms.',gwName:'Gateway GW-KDS-03',gwSub:'CTS fibre backhaul · synced',sAgo:'s ago',
+greet:'Good morning',farmSub:'Kundasang · Vegetable Starter Kit · cabbage under a 0.5-acre rain shelter',online:'8 devices online',soil:'Soil moisture',ec:'Soil EC',air:'Air temperature',hum:'Humidity',leaf:'Leaf wetness',tank:'Water tank',target:'Target',watch:'Watch',okS:'Normal',hrs:'h',
+blightT:'Blight risk rising',blightD:'Leaves have been wet for 4 hours and humidity is 88%. A spray step has been added to your plan.',openPlan:'Open plan',soilChart:'Soil moisture, last 24 hours',band:'Target band',irr:'Drip ran',aiSays:'AI agronomist',aiMsg:'Protect the cabbage tonight: spray before 6 pm and keep drip at the roots. Rain is due on Wednesday and Friday, so I have shortened Friday\'s drip run.',askMore:'Ask a question',harvest:'Next harvest',harvestV:'Week 50 · about 1.8 t',soldAhead:'Sold ahead',contractV:'1.5 t to FAMA at RM2.40/kg',weather:'7-day weather, Kundasang',
+fieldT:'Field and automation',fieldSub:'24 beds · 8 sensors · 3 drip zones on one LoRaWAN controller',mapT:'Soil moisture by bed',dry:'Dry',wet:'Wet',zone:'Zone',bed:'Bed',tapBed:'Tap a bed to see its reading.',sensorHere:'sensor in this bed',valves:'Drip valves',openNow:'Open · running',closed:'Closed',rules:'Automation rules',if:'IF',then:'THEN',r1i:'soil moisture below 30%',r1t:'open drip for 20 min',r2i:'leaf wetness above 6 h',r2t:'send a blight alert',r3i:'tank below 20%',r3t:'pause drip and alert the farmer',r4i:'air temperature above 28°C',r4t:'run misting for 5 min',illus:'Thresholds are illustrative and set with the extension officer.',vOpenQ:'Open drip valve',vCloseQ:'Close drip valve',vTxt:'The command goes to the field controller over LoRaWAN (Class C) and takes effect within seconds.',cancel:'Cancel',confirm:'Confirm',vSent:'Command delivered to the controller for zone',ruleOn:'Rule turned on',ruleOff:'Rule turned off',
+advT:'AI agronomist',advSub:'Answers use your sensor readings, soil test and feeding plan.',hello:'Selamat pagi! Ask me anything about your crop, or send a photo of a leaf. I answer in Bahasa Malaysia or English.',q1:'My cabbage leaves have brown spots. What should I do?',a1:'This matches early blight risk. Remove the worst leaves, water at the roots so the leaves stay dry, and spray the recommended fungicide this evening. Your leaf-wetness sensor shows 4 hours wet; I will alert you if it passes 6 hours.',q2:'When should I fertilise next?',a2:'Next feeding is Thursday: NPK 15-15-15 at 20 g per plant, 5 cm from the stem. Your soil EC is on target, so no extra dose is needed.',q3:'When will my cabbage be ready to sell?',a3:'Forecast harvest is week 50, about 1.8 tonnes. FAMA has confirmed 1.5 tonnes; I am matching the rest with a Kota Kinabalu hotel.',photo:'Photo',photoReply:'Leaf photo checked: likely early blight (Alternaria), confidence 86%. Remove affected leaves and spray this evening. An extension officer can confirm on request.',fallback:'Thank you. An extension officer will review your question within 24 hours.',typeQ:'Type your question',send:'Send',src:'Based on: leaf wetness sensor, soil test 2 Nov',
+planT:'Feeding plan: cabbage',planSub:'Built from your soil test on 2 Nov. Buy fertiliser from any supplier; FarmXchange gives the programme and advice.',soilTest:'Soil test, 2 Nov',ph:'pH',nN:'Nitrogen',nP:'Phosphorus',nK:'Potassium',low:'Low',good:'Good',high:'High',week:'Week',stage:'Stage',feed:'Feeding',status:'Status',done:'Done',next:'Next',later:'Planned',st_t:'Transplant',st_e:'Establish',st_h:'Head forming',st_v:'Harvest',f1:'Compost 2 kg/m² + NPK 15-15-15, 15 g per plant',f2:'NPK 15-15-15, 20 g per plant',f3:'NPK 15-15-15, 20 g + calcium spray + fungicide',f4:'No fertiliser; harvest by week end',
+mktT:'Sales and payments',mktSub:'Paid within 3 working days of acceptance at the hub.',paidSeason:'Paid this season',dueWeek:'Due this week',contracted:'Contracted ahead',offers:'Open offers for you',accept:'Accept',accepted:'Accepted',lastPay:'Latest delivery · 1,320 kg cabbage',s_del:'Delivered',s_grd:'Graded A',s_acc:'Accepted',s_paid:'Paid',salesH:'Contracts',buyerC:'Buyer',crop:'Crop',qty:'Quantity',price:'Price',paid:'Paid',pending:'Due in 2 days',confirmed:'Confirmed',accT:'Offer accepted. Contract added.',
+cabbage:'Cabbage',tomato:'Tomato',chilli:'Chilli',ginger:'Ginger',paddy:'Paddy',all:'All crops',
+supT:'Supply forecast, next 6 weeks',supSub:'Tonnes from connected farms, by crop. Updated every hour from field sensors.',avail:'Available, next 4 weeks',ctr:'Already contracted',gA:'Grade A share',farmsN:'Supplying farms',newOrder:'New forward order',ordT:'New forward order',ordSub:'FarmXchange matches your order to farms by forecast harvest and grade.',kg:'Quantity (kg)',dw:'Delivery week',grade:'Grade',maxP:'Max price (RM/kg)',place:'Place order',ordToast:'Order placed. Matching farms…',matching:'Matching…',matched:'Matched',farmsW:'farms',
+prT:'Farm-gate prices, last 12 weeks',prSub:'Cabbage, RM per kg. Contract price is fixed at planting.',fx:'FarmXchange contract',spot:'Wholesale spot',spotAvg:'Spot average',spotRange:'Spot range',ctrP:'Contract price',
+oT:'Your orders',oSub:'FAMA Sabah · forward orders and fulfilment',fulfil:'Fulfilled',
+trT:'Batch traceability',trSub:'Scan the crate label or type a batch code.',lookup:'Look up',farmId:'Farm',hubN:'Hub',ev1:'Transplanted',ev2:'Fed NPK 15-15-15',ev3:'Blight alert handled, fungicide applied',ev4:'Harvested',ev5:'Weighed and graded A at Ranau hub',ev6:'Delivered to FAMA, Kota Kinabalu',sensRec:'Sensor record',inBand:'Soil moisture in target band',sprays:'Sprays logged',coldMax:'Max cold-chain temp',priv:'Farmer identity stays with the cooperative and is not shown to buyers.',notFound:'No batch found with that code.',
+qT:'Ranau collection hub',qSub:'Lorry to Kota Kinabalu departs 14:00. Grade before acceptance.',recv:'Received today',rcpt:'E-receipts issued',nextL:'Next lorry',arr:'Arrivals today',eta:'ETA',arrived:'Arrived',onway:'On the way',weighing:'Weighing',
+wT:'Weigh and grade',farm:'Farm',readScale:'Read scale',crates:'Crates (1.5 kg each)',gB:'Grade B',rej:'Reject',gPhoto:'Grading photo',issue:'Issue e-receipt',receipt:'E-receipt',gross:'Gross',net:'Net accepted',amount:'Amount',payBy:'Payment by',sentF:'Sent to the farmer by app and SMS',noRcpt:'Read the scale and grade the crop to issue an e-receipt.',scaleL:'Platform scale 1 · kg',stable:'Stable',rcT:'E-receipt issued and sent to the farmer.',
+dT:'Dispatch',dSub:'Today\'s lorries from Ranau hub',load:'Load',dest:'Destination',cold:'Cold room',dep:'Departs',dBtn:'Dispatch',dToast:'Lorry dispatched. Buyer notified with arrival time.',gone:'On the road',loading:'Loading',
+minT:'Sabah at a glance',minSub:'Live view across connected farms and buyers',concept:'2029 scale concept',k1:'Farms connected',k2:'Harvest forecast, 4 weeks',k3:'Under contract',k4:'Paid within 3 days',demT:'Harvest forecast vs buyer demand, next 12 weeks (t)',fc:'Forecast',dem:'Demand',byD:'Forecast harvest by district, 4 weeks (t)',topAl:'Needs attention',
+nT:'Network health',nSub:'Sensors to LoRaWAN gateways to CTS fibre to FarmXchange to FAMA, SAMA and buyers',sensOn:'Sensors online',gwUp:'Gateways up',upl:'Uplinks delivered, 24 h',lat:'Median latency',n1:'Farm sensors',n2:'LoRaWAN gateways',n3:'CTS fibre',n4:'FarmXchange',n5:'FAMA · SAMA · buyers',gw:'Gateway',site:'Site',dev:'Devices',link:'Backhaul',fib:'Fibre',fb4g:'4G fallback',up:'Up',
+pT:'12-month pilot: 40 farms and 20 control farms',pSub:'Month 3 of 12 · four crops in four districts',enrolled:'farms enrolled',ctrlF:'Control farms',ctrlD:'Same crops, no FarmXchange, for comparison',veg:'Highland vegetables',madaT:'Reference result: MADA trial with AI',madaSub:'Paddy, same season, net weight from weigh bills',lot1:'Lot 1 with AI',lot2:'Lot 2 without AI',more:'more harvest with AI',progT:'Pilot progress',m1:'Kits installed',m2:'Sensor data complete',m3:'Farmers using the app weekly',
+alT:'AI alerts and actions',alSub:'Generated from field sensors, weather and buyer orders',hi:'High',med:'Medium',lo:'Low',notify:'Notify officers',notified:'Officers notified',nToast:'District officers notified by app and SMS.',al1:'Ranau: blight risk high in 3 days. 42 cabbage farms told to protect crops.',al2:'Keningau: chilli supply 18% above orders in week 50. Surplus offered to Kota Kinabalu hotels.',al3:'Tambunan: low water in 6 paddy plots. Gates opened automatically.',al4:'Tambunan gateway GW-TBN-04 on 4G fallback after a fibre cut. CTS field team dispatched.',
+nf1:'Blight risk rising on your farm',nf2:'FAMA payment of RM3,168 received',nf3:'New offer: 400 kg cabbage, week 51',nb1:'Order of 1,000 kg ginger matched to 7 farms',nb2:'Chilli surplus available in week 50',nb3:'Batch FX-KDS014-W49 delivered',nh1:'Lorry SAB 4821 K due to depart 14:00',nh2:'Farm KDS-031 is 20 minutes away',nh3:'Cold room at 4°C',nm1:'Ranau blight risk: 42 farms alerted',nm2:'GW-TBN-04 on 4G fallback',nm3:'Pilot month 3 report ready',mins:'min ago',
+noRes:'No matching screen'},
+ms:{hero:'Tanam lebih. Jual lebih baik. Dibayar dalam 3 hari.',heroSub:'Satu bursa untuk petani, pembeli, pusat pengumpulan dan Kementerian di Sabah.',p_sense:'Pantau',p_senseD:'Sensor ladang melalui LoRaWAN',p_grow:'Tanam',p_growD:'Pelan baja dan automasi',p_adv:'Nasihat',p_advD:'Ahli agronomi AI dalam BM dan English',p_sell:'Jual',p_sellD:'FAMA, SAMA dan portal pembeli',liveNow:'Langsung di seluruh Sabah',st1:'ladang disambung',st2:'sensor melapor',st3:'tan di bawah kontrak',welcome:'Selamat kembali',chooseRole:'Pilih peranan anda untuk membuka ruang kerja anda.',user:'Nama pengguna',pass:'Kata laluan',remember:'Ingat saya',forgot:'Lupa kata laluan?',signin:'Log masuk',signingIn:'Sedang log masuk…',secure:'Dilindungi oleh CTS Horizon · data dihoskan di Malaysia',demoNote:'Portal demo dengan data contoh. Sebarang kata laluan boleh digunakan.',forgotT:'Set semula kata laluan dimatikan dalam demo ini.',
+farmer:'Petani',farmerD:'Sensor, nasihat, jualan',buyer:'Pembeli',buyerD:'FAMA, peruncit, hotel',hub:'Pusat pengumpulan',hubD:'Timbang, gred, hantar',ministry:'Kementerian',ministryD:'Paparan seluruh negeri',
+dash:'Papan pemuka',field:'Ladang',advisor:'Penasihat AI',plan:'Pelan',market:'Jualan',supply:'Bekalan',prices:'Harga',orders:'Pesanan',trace:'Jejak',queue:'Ketibaan',weigh:'Timbang',dispatch:'Penghantaran',overview:'Ringkasan',network:'Rangkaian',pilot:'Perintis',alerts:'Amaran',
+menu:'Ruang kerja',searchPh:'Cari skrin',notif:'Pemberitahuan',signout:'Log keluar',sample:'Demo dengan data contoh. Tidak disambung ke ladang sebenar.',gwName:'Get laluan GW-KDS-03',gwSub:'Rangkaian gentian CTS · disegerakkan',sAgo:'s lalu',
+greet:'Selamat pagi',farmSub:'Kundasang · Kit Permulaan Sayur · kubis di bawah rumah pelindung hujan 0.5 ekar',online:'8 peranti dalam talian',soil:'Kelembapan tanah',ec:'EC tanah',air:'Suhu udara',hum:'Kelembapan udara',leaf:'Kebasahan daun',tank:'Tangki air',target:'Sasaran',watch:'Pantau',okS:'Normal',hrs:'j',
+blightT:'Risiko hawar meningkat',blightD:'Daun basah selama 4 jam dan kelembapan udara 88%. Langkah semburan telah ditambah ke dalam pelan anda.',openPlan:'Buka pelan',soilChart:'Kelembapan tanah, 24 jam lalu',band:'Julat sasaran',irr:'Siraman titis',aiSays:'Ahli agronomi AI',aiMsg:'Lindungi kubis malam ini: sembur sebelum 6 petang dan siram di pangkal akar. Hujan dijangka pada hari Rabu dan Jumaat, jadi saya pendekkan siraman hari Jumaat.',askMore:'Tanya soalan',harvest:'Tuaian seterusnya',harvestV:'Minggu 50 · kira-kira 1.8 tan',soldAhead:'Dijual awal',contractV:'1.5 tan kepada FAMA pada RM2.40/kg',weather:'Cuaca 7 hari, Kundasang',
+fieldT:'Ladang dan automasi',fieldSub:'24 batas · 8 sensor · 3 zon siraman titis pada satu pengawal LoRaWAN',mapT:'Kelembapan tanah mengikut batas',dry:'Kering',wet:'Basah',zone:'Zon',bed:'Batas',tapBed:'Ketik batas untuk melihat bacaannya.',sensorHere:'sensor di batas ini',valves:'Injap siraman titis',openNow:'Dibuka · sedang berjalan',closed:'Ditutup',rules:'Peraturan automasi',if:'JIKA',then:'MAKA',r1i:'kelembapan tanah di bawah 30%',r1t:'buka siraman titis selama 20 minit',r2i:'kebasahan daun melebihi 6 j',r2t:'hantar amaran hawar',r3i:'tangki di bawah 20%',r3t:'hentikan siraman dan maklumkan petani',r4i:'suhu udara melebihi 28°C',r4t:'jalankan semburan kabus selama 5 minit',illus:'Nilai ambang adalah ilustrasi dan ditetapkan bersama pegawai pengembangan.',vOpenQ:'Buka injap siraman titis',vCloseQ:'Tutup injap siraman titis',vTxt:'Arahan dihantar ke pengawal ladang melalui LoRaWAN (Kelas C) dan berkuat kuasa dalam beberapa saat.',cancel:'Batal',confirm:'Sahkan',vSent:'Arahan diterima oleh pengawal untuk zon',ruleOn:'Peraturan dihidupkan',ruleOff:'Peraturan dimatikan',
+advT:'Ahli agronomi AI',advSub:'Jawapan menggunakan bacaan sensor, ujian tanah dan pelan baja anda.',hello:'Selamat pagi! Tanya apa sahaja tentang tanaman anda, atau hantar gambar daun. Saya menjawab dalam Bahasa Malaysia atau English.',q1:'Daun kubis saya ada bintik perang. Apa patut saya buat?',a1:'Ini sepadan dengan risiko awal penyakit hawar. Buang daun yang paling teruk, siram di pangkal akar supaya daun kekal kering, dan sembur racun kulat yang disyorkan petang ini. Sensor kebasahan daun menunjukkan 4 jam basah; saya akan beri amaran jika melebihi 6 jam.',q2:'Bila saya patut membaja lagi?',a2:'Pembajaan seterusnya pada hari Khamis: NPK 15-15-15 sebanyak 20 g sepokok, 5 cm dari batang. EC tanah anda mencapai sasaran, jadi tiada dos tambahan diperlukan.',q3:'Bila kubis saya sedia untuk dijual?',a3:'Ramalan tuaian pada minggu 50, kira-kira 1.8 tan. FAMA telah mengesahkan 1.5 tan; baki sedang dipadankan dengan sebuah hotel di Kota Kinabalu.',photo:'Gambar',photoReply:'Gambar daun telah disemak: kemungkinan penyakit hawar awal (Alternaria), keyakinan 86%. Buang daun yang terjejas dan sembur petang ini. Pegawai pengembangan boleh mengesahkan jika diminta.',fallback:'Terima kasih. Pegawai pengembangan akan menyemak soalan anda dalam masa 24 jam.',typeQ:'Taip soalan anda',send:'Hantar',src:'Berdasarkan: sensor kebasahan daun, ujian tanah 2 Nov',
+planT:'Pelan baja: kubis',planSub:'Disediakan daripada ujian tanah anda pada 2 Nov. Beli baja daripada mana-mana pembekal; FarmXchange memberi program dan nasihat.',soilTest:'Ujian tanah, 2 Nov',ph:'pH',nN:'Nitrogen',nP:'Fosforus',nK:'Kalium',low:'Rendah',good:'Baik',high:'Tinggi',week:'Minggu',stage:'Peringkat',feed:'Pembajaan',status:'Status',done:'Selesai',next:'Seterusnya',later:'Dirancang',st_t:'Pindah tanam',st_e:'Pertumbuhan awal',st_h:'Pembentukan kepala',st_v:'Tuai',f1:'Kompos 2 kg/m² + NPK 15-15-15, 15 g sepokok',f2:'NPK 15-15-15, 20 g sepokok',f3:'NPK 15-15-15, 20 g + semburan kalsium + racun kulat',f4:'Tiada baja; tuai sebelum hujung minggu',
+mktT:'Jualan dan bayaran',mktSub:'Dibayar dalam 3 hari bekerja selepas diterima di pusat pengumpulan.',paidSeason:'Dibayar musim ini',dueWeek:'Akan dibayar minggu ini',contracted:'Dikontrak awal',offers:'Tawaran terbuka untuk anda',accept:'Terima',accepted:'Diterima',lastPay:'Penghantaran terkini · 1,320 kg kubis',s_del:'Dihantar',s_grd:'Gred A',s_acc:'Diterima',s_paid:'Dibayar',salesH:'Kontrak',buyerC:'Pembeli',crop:'Tanaman',qty:'Kuantiti',price:'Harga',paid:'Dibayar',pending:'Dibayar dalam 2 hari',confirmed:'Disahkan',accT:'Tawaran diterima. Kontrak ditambah.',
+cabbage:'Kubis',tomato:'Tomato',chilli:'Cili',ginger:'Halia',paddy:'Padi',all:'Semua tanaman',
+supT:'Ramalan bekalan, 6 minggu akan datang',supSub:'Tan daripada ladang yang disambung, mengikut tanaman. Dikemas kini setiap jam daripada sensor ladang.',avail:'Tersedia, 4 minggu akan datang',ctr:'Sudah dikontrak',gA:'Bahagian Gred A',farmsN:'Ladang pembekal',newOrder:'Pesanan awal baharu',ordT:'Pesanan awal baharu',ordSub:'FarmXchange memadankan pesanan anda dengan ladang berdasarkan ramalan tuaian dan gred.',kg:'Kuantiti (kg)',dw:'Minggu penghantaran',grade:'Gred',maxP:'Harga maksimum (RM/kg)',place:'Buat pesanan',ordToast:'Pesanan dibuat. Sedang memadankan ladang…',matching:'Sedang dipadankan…',matched:'Dipadankan',farmsW:'ladang',
+prT:'Harga di ladang, 12 minggu lalu',prSub:'Kubis, RM sekilogram. Harga kontrak ditetapkan semasa menanam.',fx:'Kontrak FarmXchange',spot:'Harga borong semasa',spotAvg:'Purata harga semasa',spotRange:'Julat harga semasa',ctrP:'Harga kontrak',
+oT:'Pesanan anda',oSub:'FAMA Sabah · pesanan awal dan pemenuhan',fulfil:'Dipenuhi',
+trT:'Kebolehkesanan kelompok',trSub:'Imbas label krat atau taip kod kelompok.',lookup:'Cari',farmId:'Ladang',hubN:'Pusat',ev1:'Dipindah tanam',ev2:'Dibaja NPK 15-15-15',ev3:'Amaran hawar ditangani, racun kulat disembur',ev4:'Dituai',ev5:'Ditimbang dan digred A di pusat Ranau',ev6:'Dihantar kepada FAMA, Kota Kinabalu',sensRec:'Rekod sensor',inBand:'Kelembapan tanah dalam julat sasaran',sprays:'Semburan direkod',coldMax:'Suhu rantaian sejuk tertinggi',priv:'Identiti petani disimpan oleh koperasi dan tidak ditunjukkan kepada pembeli.',notFound:'Tiada kelompok dengan kod itu.',
+qT:'Pusat pengumpulan Ranau',qSub:'Lori ke Kota Kinabalu bertolak jam 2.00 petang. Gred sebelum diterima.',recv:'Diterima hari ini',rcpt:'E-resit dikeluarkan',nextL:'Lori seterusnya',arr:'Ketibaan hari ini',eta:'Anggaran tiba',arrived:'Sudah tiba',onway:'Dalam perjalanan',weighing:'Sedang ditimbang',
+wT:'Timbang dan gred',farm:'Ladang',readScale:'Baca penimbang',crates:'Krat (1.5 kg setiap satu)',gB:'Gred B',rej:'Ditolak',gPhoto:'Gambar penggredan',issue:'Keluarkan e-resit',receipt:'E-resit',gross:'Kasar',net:'Bersih diterima',amount:'Jumlah',payBy:'Dibayar sebelum',sentF:'Dihantar kepada petani melalui aplikasi dan SMS',noRcpt:'Baca penimbang dan gredkan hasil untuk mengeluarkan e-resit.',scaleL:'Penimbang platform 1 · kg',stable:'Stabil',rcT:'E-resit dikeluarkan dan dihantar kepada petani.',
+dT:'Penghantaran',dSub:'Lori hari ini dari pusat Ranau',load:'Muatan',dest:'Destinasi',cold:'Bilik sejuk',dep:'Bertolak',dBtn:'Hantar',dToast:'Lori dihantar. Pembeli dimaklumkan masa ketibaan.',gone:'Dalam perjalanan',loading:'Sedang dimuat',
+minT:'Sabah sepintas lalu',minSub:'Paparan langsung semua ladang dan pembeli yang disambung',concept:'Konsep skala 2029',k1:'Ladang disambung',k2:'Ramalan tuaian, 4 minggu',k3:'Di bawah kontrak',k4:'Dibayar dalam 3 hari',demT:'Ramalan tuaian berbanding permintaan pembeli, 12 minggu (tan)',fc:'Ramalan',dem:'Permintaan',byD:'Ramalan tuaian mengikut daerah, 4 minggu (tan)',topAl:'Perlu perhatian',
+nT:'Kesihatan rangkaian',nSub:'Sensor ke get laluan LoRaWAN ke gentian CTS ke FarmXchange ke FAMA, SAMA dan pembeli',sensOn:'Sensor dalam talian',gwUp:'Get laluan beroperasi',upl:'Data dihantar, 24 j',lat:'Kependaman median',n1:'Sensor ladang',n2:'Get laluan LoRaWAN',n3:'Gentian CTS',n4:'FarmXchange',n5:'FAMA · SAMA · pembeli',gw:'Get laluan',site:'Lokasi',dev:'Peranti',link:'Rangkaian tulang belakang',fib:'Gentian',fb4g:'Sandaran 4G',up:'Beroperasi',
+pT:'Perintis 12 bulan: 40 ladang dan 20 ladang kawalan',pSub:'Bulan 3 daripada 12 · empat tanaman di empat daerah',enrolled:'ladang berdaftar',ctrlF:'Ladang kawalan',ctrlD:'Tanaman sama, tanpa FarmXchange, untuk perbandingan',veg:'Sayur tanah tinggi',madaT:'Hasil rujukan: percubaan MADA dengan AI',madaSub:'Padi, musim yang sama, berat bersih daripada bil timbang',lot1:'Lot 1 dengan AI',lot2:'Lot 2 tanpa AI',more:'lebih hasil dengan AI',progT:'Kemajuan perintis',m1:'Kit dipasang',m2:'Data sensor lengkap',m3:'Petani guna aplikasi setiap minggu',
+alT:'Amaran dan tindakan AI',alSub:'Dijana daripada sensor ladang, cuaca dan pesanan pembeli',hi:'Tinggi',med:'Sederhana',lo:'Rendah',notify:'Maklumkan pegawai',notified:'Pegawai dimaklumkan',nToast:'Pegawai daerah dimaklumkan melalui aplikasi dan SMS.',al1:'Ranau: risiko hawar tinggi dalam 3 hari. 42 ladang kubis diminta melindungi tanaman.',al2:'Keningau: bekalan cili 18% melebihi pesanan pada minggu 50. Lebihan ditawarkan kepada hotel di Kota Kinabalu.',al3:'Tambunan: paras air rendah di 6 petak sawah. Pintu air dibuka secara automatik.',al4:'Get laluan Tambunan GW-TBN-04 menggunakan sandaran 4G selepas gentian terputus. Pasukan lapangan CTS dihantar.',
+nf1:'Risiko hawar meningkat di ladang anda',nf2:'Bayaran FAMA RM3,168 diterima',nf3:'Tawaran baharu: 400 kg kubis, minggu 51',nb1:'Pesanan 1,000 kg halia dipadankan dengan 7 ladang',nb2:'Lebihan cili tersedia pada minggu 50',nb3:'Kelompok FX-KDS014-W49 telah dihantar',nh1:'Lori SAB 4821 K dijadual bertolak 2.00 petang',nh2:'Ladang KDS-031 tiba dalam 20 minit',nh3:'Bilik sejuk pada 4°C',nm1:'Risiko hawar Ranau: 42 ladang dimaklumkan',nm2:'GW-TBN-04 menggunakan sandaran 4G',nm3:'Laporan perintis bulan 3 sedia',mins:'minit lalu',
+noRes:'Tiada skrin sepadan'}};
+
+const P={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',chat:'M4 5h16v11H9l-5 4z',leaf:'M5 20c0-9 6-15 15-15 0 9-6 15-15 15zM5 20l8-8',cart:'M3 4h2l2.2 11h10.6L20 7H6.5M9 20h.01M17 20h.01',truck:'M2 6h11v10H2zM13 9h4l4 4v3h-8M6 19.5a1.5 1.5 0 1 0 0-.01M17 19.5a1.5 1.5 0 1 0 0-.01',chart:'M4 20V11M10 20V5M16 20v-6M2 20h20',bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',drop:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',cloud:'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.5 3.3 3.3 0 0 0 7 18z',rain:'M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 8.5 3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3',radio:'M5 12a10 10 0 0 1 14 0M8 15a5.5 5.5 0 0 1 8 0M12 18.5h.01M2 9a14 14 0 0 1 20 0',scale:'M4 20h16M12 5v15M5 8h14M5 8l-3 6h6zM19 8l-3 6h6zM12 5a1 1 0 1 0 0-.01',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',check:'M5 12l5 5 9-10',alert:'M12 3l10 18H2zM12 10v4M12 17h.01',out:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',doc:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6',pin:'M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 9v.01M18 15v.01',plus:'M12 5v14M5 12h14',net:'M12 3v5M12 8a2 2 0 1 0 0 .01M4 21v-4h16v4M12 10v7M4 17v-2M20 17v-2',therm:'M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0zM12 9v7',wave:'M2 12c3-6 5 6 8 0s5 6 8 0 3-3 4-2',tank:'M5 5h14v15H5zM5 11h14M9 15h6',flag:'M5 21V4h11l-2 4 2 4H5',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+const ROLES=[
+ {id:'farmer',icon:'leaf',user:'petani.kds014',name:'KDS-014',ini:'KD',tabs:[['dash','home'],['field','drop'],['advisor','spark'],['plan','doc'],['market','money']]},
+ {id:'buyer',icon:'cart',user:'fama.sabah',name:'FAMA Sabah',ini:'FA',tabs:[['supply','chart'],['prices','wave'],['orders','box'],['trace','qr']]},
+ {id:'hub',icon:'scale',user:'hub.ranau',name:'Hub Ranau',ini:'HR',tabs:[['queue','users'],['weigh','scale'],['dispatch','truck']]},
+ {id:'ministry',icon:'flag',user:'maffi.sabah',name:'MAFFI Sabah',ini:'MS',tabs:[['overview','chart'],['network','radio'],['pilot','pin'],['alerts','alert']]}];
+const NOTI={farmer:['nf1','nf2','nf3'],buyer:['nb1','nb2','nb3'],hub:['nh1','nh2','nh3'],ministry:['nm1','nm2','nm3']};
+
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const SOIL=[],IRR=[];{let v=37;for(let h=0;h<=24;h++){v-=.5+rnd()*.35;if(v<30.4){v=37.5+rnd();IRR.push(h)}SOIL.push(+v.toFixed(1))}}
+const BEDS=Array.from({length:24},(_,i)=>Math.round(29+rnd()*11-(i%6===5?3:0)));
+const SBEDS=[1,4,8,11,14,17,19,22];
+const sp=(n,b,a)=>Array.from({length:n},(_,i)=>b+Math.sin(i/2.2)*a+rnd()*a);
+const S={lang:'en',role:'farmer',tab:'dash',chat:[],typing:false,valves:{A:true,B:false,C:false},rules:[1,1,1,0],bed:8,cropF:'all',grade:'A',gross:0,receipt:null,batch:'FX-KDS014-W49',batchOk:true,sync:0,notified:{},
+ sen:{soil:34.2,ec:1.8,air:21.4,hum:88,leaf:4.0,tank:62},
+ offers:[{b:'Hotel group, Kota Kinabalu',c:'cabbage',kg:400,p:2.65,w:'W51',acc:false},{b:'Retail chain, Penampang',c:'cabbage',kg:250,p:2.55,w:'W52',acc:false}],
+ sales:[['FAMA Sabah','cabbage',1500,2.40,'W50','confirmed'],['Hotel, Kota Kinabalu','cabbage',300,2.70,'W50','confirmed'],['Retail chain, Penampang','tomato',420,3.10,'W49','pending'],['FAMA Sabah','cabbage',1320,2.40,'W48','paid']],
+ orders:[{c:'cabbage',kg:6000,w:'W50',f:82,st:'matched',n:9},{c:'ginger',kg:1000,w:'W51',f:40,st:'matched',n:7},{c:'chilli',kg:1500,w:'W50',f:100,st:'matched',n:6},{c:'paddy',kg:20000,w:'W2',f:12,st:'matched',n:5}],
+ lorries:[{pl:'SAB 4821 K',d:'FAMA, Kota Kinabalu',l:86,t:'4°C',dep:'14:00',st:'loading'},{pl:'SAA 1907 R',d:'Hotel group, Kota Kinabalu',l:64,t:'5°C',dep:'15:30',st:'loading'},{pl:'SAB 3310 T',d:'Retail chain, Penampang',l:100,t:'4°C',dep:'09:30',st:'gone'}]};
+try{const l=localStorage.getItem('fx-lang');if(l==='en'||l==='ms')S.lang=l}catch(e){}
+const t=k=>D[S.lang][k]??D.en[k]??k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const f0=n=>Math.round(n).toLocaleString('en-US');
+const rm=n=>'RM'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* charts */
+const CH={};let ro=new ResizeObserver(es=>es.forEach(e=>{const s=e.target,f=CH[s.dataset.k];if(!f)return;const W=s.clientWidth,H=s.clientHeight;if(W>0&&H>0)s.innerHTML=f(W,H)}));
+const fig=(k,fn,h)=>{CH[k]=fn;return `<div class="fig" style="min-height:${h}px"><svg data-k="${k}" role="img"></svg></div>`};
+const spark=(vals,col='var(--blue)')=>{const mn=Math.min(...vals),mx=Math.max(...vals),n=vals.length;const pts=vals.map((v,i)=>`${(i/(n-1)*100).toFixed(1)},${(28-(v-mn)/(mx-mn||1)*24).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
+function axes(W,H,m,lo,hi,step,fmt){const y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));let s='';for(let v=lo;v<=hi+1e-9;v+=step)s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${fmt?fmt(v):v}</text>`;return [s,y]}
+function drawSoil(W,H){const m={l:36,r:52,t:12,b:28},n=SOIL.length,x=i=>m.l+(W-m.l-m.r)*i/(n-1);const [g,y]=axes(W,H,m,20,45,5);
+ let s=`<rect class="band" x="${m.l}" width="${W-m.l-m.r}" y="${y(40)}" height="${y(30)-y(40)}"/>`+g;
+ const hr=new Date().getHours();const st=W<520?6:3;for(let i=0;i<n;i+=st)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${String((hr+i)%24).padStart(2,'0')}:00</text>`;
+ IRR.forEach(i=>{s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(i)}" cy="${m.t+4}" r="4" fill="var(--red)"/>`});
+ const d=SOIL.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+ s+=`<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#009DE4" stop-opacity=".28"/><stop offset="1" stop-color="#009DE4" stop-opacity="0"/></linearGradient></defs><path d="${d}L${x(n-1)} ${H-m.b}L${m.l} ${H-m.b}Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ const lv=SOIL[n-1];s+=`<circle cx="${x(n-1)}" cy="${y(lv)}" r="5" fill="var(--blue)" stroke="var(--panel)" stroke-width="2"/><text class="lb" x="${x(n-1)+10}" y="${y(lv)+4}">${lv}%</text>`;return s}
+const CROPS=['cabbage','tomato','chilli','ginger','paddy'],CCOL=['var(--s1)','var(--blue)','var(--red)','var(--s3)','var(--s5)'],WKS=['W49','W50','W51','W52','W1','W2'];
+const SUP={cabbage:[420,480,510,460,440,470],tomato:[180,220,200,190,210,230],chilli:[90,110,120,120,115,125],ginger:[0,60,140,150,160,150],paddy:[0,0,380,610,520,300]};
+function drawSupply(W,H){const m={l:44,r:12,t:22,b:28};const cs=S.cropF==='all'?CROPS:[S.cropF];const tot=WKS.map((_,i)=>cs.reduce((a,c)=>a+SUP[c][i],0));const mx=Math.max(...tot);const st=mx>1000?400:mx>400?200:mx>150?50:25;const hi=Math.ceil(mx*1.08/st)*st;
+ const [g,y]=axes(W,H,m,0,hi,st,v=>f0(v));let s=g;const bw=(W-m.l-m.r)/WKS.length;
+ WKS.forEach((w,i)=>{let acc=0;const x0=m.l+bw*i+bw*.2,ww=bw*.6;cs.forEach(c=>{const v=SUP[c][i];if(!v)return;const y1=y(acc+v),y0=y(acc);s+=`<rect x="${x0}" y="${y1}" width="${ww}" height="${Math.max(0,y0-y1-1.5)}" rx="3" fill="${CCOL[CROPS.indexOf(c)]}"/>`;acc+=v});
+  s+=`<text class="lb" x="${x0+ww/2}" y="${y(acc)-7}" text-anchor="middle">${f0(acc)}</text><text x="${x0+ww/2}" y="${H-6}" text-anchor="middle">${w}</text>`});return s}
+const SPOT=[2.1,1.75,1.6,2.0,2.6,3.2,2.9,2.4,1.9,2.2,2.55,2.45];
+function drawPrices(W,H){const m={l:44,r:W<520?60:150,t:14,b:28},n=SPOT.length,x=i=>m.l+(W-m.l-m.r)*i/(n-1);const [g,y]=axes(W,H,m,1.4,3.4,.4,v=>v.toFixed(1));let s=g;
+ for(let i=0;i<n;i+=W<520?3:1)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">W${38+i}</text>`;
+ s+=`<path d="${SPOT.map((v,i)=>`${i?'L':'M'}${x(i)} ${y(v)}`).join('')}" fill="none" stroke="var(--s5)" stroke-width="2.5"/>`;
+ s+=`<line x1="${m.l}" x2="${x(n-1)}" y1="${y(2.4)}" y2="${y(2.4)}" stroke="var(--blue)" stroke-width="3.5"/>`;
+ const lab=(v,txt,c,dy)=>`<text class="lb" x="${x(n-1)+10}" y="${y(v)+4+dy}" style="fill:${c}">${W<520?'RM'+v.toFixed(2):txt+' RM'+v.toFixed(2)}</text>`;
+ s+=lab(2.4,t('fx').split(' ')[0],'var(--blueS)',-8)+lab(SPOT[n-1],t('spot').split(' ')[0],'var(--muted)',10);return s}
+const FC=[2450,2620,2780,3010,3240,3100,2960,3380,3520,3460,3310,3600],DM=[2300,2500,2900,2950,3000,3150,3200,3250,3300,3400,3450,3500];
+function drawDemand(W,H){const m={l:50,r:16,t:14,b:28},n=FC.length,x=i=>m.l+(W-m.l-m.r)*i/(n-1);const [g,y]=axes(W,H,m,2000,4000,500,v=>f0(v));let s=g;
+ for(let i=0;i<n;i+=W<520?3:2)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">+${i+1}w</text>`;
+ const d=FC.map((v,i)=>`${i?'L':'M'}${x(i)} ${y(v)}`).join('');
+ s+=`<defs><linearGradient id="gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#009DE4" stop-opacity=".3"/><stop offset="1" stop-color="#009DE4" stop-opacity="0"/></linearGradient></defs><path d="${d}L${x(n-1)} ${H-m.b}L${m.l} ${H-m.b}Z" fill="url(#gd)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+ s+=`<path d="${DM.map((v,i)=>`${i?'L':'M'}${x(i)} ${y(v)}`).join('')}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+ const gi=2;s+=`<circle cx="${x(gi)}" cy="${y(DM[gi])}" r="5" fill="var(--red)"/><text class="lb" x="${x(gi)+10}" y="${y(DM[gi])-10}">${S.lang==='ms'?'Kurang 120 t':'Short 120 t'}</text>`;return s}
+function drawNet(W,H){const v=W<560;const N=[['n1','leaf'],['n2','radio'],['n3','wave'],['n4','spark'],['n5','cart']];const r=v?26:32;
+ const pos=N.map((_,i)=>v?[W/2-70,40+i*(H-80)/4]:[60+i*(W-120)/4,H/2-14]);let s='';
+ const path=pos.map((p,i)=>`${i?'L':'M'}${p[0]} ${p[1]}`).join('');
+ s+=`<path d="${path}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/><path d="${path}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+ if(!RM)for(let k=0;k<5;k++)s+=`<circle r="5" fill="${k%2?'#EC001A':'#009DE4'}"><animateMotion dur="5s" begin="-${k}s" repeatCount="indefinite" path="${path}"/></circle>`;
+ pos.forEach(([x,y],i)=>{const hl=i===2;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${hl?'#002C83':'var(--panel)'}" stroke="${hl?'#009DE4':'var(--blue)'}" stroke-width="2.5"/><g transform="translate(${x-12*(r/26)} ${y-12*(r/26)}) scale(${r/26})"><path d="${P[N[i][1]]}" fill="none" stroke="${hl?'#fff':'var(--blueS)'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  s+=v?`<text class="lb" x="${x+r+14}" y="${y+5}">${t(N[i][0])}</text>`:`<text class="lb" x="${x}" y="${y+r+24}" text-anchor="middle">${t(N[i][0])}</text>`});
+ const sub=['11,840','38','2 × 10G','99.4%','14'];const subl=S.lang==='ms'?['sensor','get laluan','gelang gentian','masa operasi','penghubung pembeli']:['sensors','gateways','fibre ring','uptime','buyer links'];
+ pos.forEach(([x,y],i)=>{s+=v?`<text x="${x+r+14}" y="${y+24}">${sub[i]} ${subl[i]}</text>`:`<text x="${x}" y="${y+r+44}" text-anchor="middle">${sub[i]} ${subl[i]}</text>`});return s}
+
+/* building blocks */
+const head=(h,p,right='')=>`<div class="h"><div><h2>${h}</h2><p>${p}</p></div>${right}</div>`;
+const SENS=[['soil','drop','%',0,60,'30–40%',false],['ec','wave',' mS/cm',0,4,'1.5–2.5',false],['air','therm','°C',0,35,'15–25°C',false],['hum','cloud','%',0,100,'< 90%',true],['leaf','leaf',' h',0,8,'< 6 h',true],['tank','tank','%',0,100,'> 20%',false]];
+const fmtS=(k,v)=>k==='ec'||k==='air'||k==='leaf'?v.toFixed(1):v.toFixed(0);
+function sensorCard([k,icn,u,mn,mx,tg,w]){const v=S.sen[k];const warn=w&&((k==='hum'&&v>85)||(k==='leaf'&&v>3.5));
+ return `<div class="card kpi"><div class="top2"><span class="k">${t(k)}</span>${warn?`<span class="pill r">${t('watch')}</span>`:ic(icn)}</div><div class="v"><span data-live="${k}">${fmtS(k,v)}</span><small>${u==='%'||u==='°C'?u:' '+u.trim()}</small></div><div class="k">${t('target')} ${tg}</div><div class="meter"><i data-meter="${k}" class="${warn?'warn':''}" style="width:${Math.min(100,(v-mn)/(mx-mn)*100)}%"></i></div></div>`}
+function weather(){const W=[[21,14,'cloud',4],[20,14,'rain',12],[22,15,'sun',0],[21,14,'rain',18],[19,13,'rain',22],[21,14,'cloud',3],[22,15,'sun',0]];const d=new Date();
+ return W.map((w,i)=>{const dd=new Date(d.getTime()+i*864e5);return `<div class="wd ${w[2]}"><small>${dd.toLocaleDateString(S.lang==='ms'?'ms-MY':'en-GB',{weekday:'short'})}</small>${ic(w[2])}<b>${w[0]}°</b><small>${w[1]}° · ${w[3]} mm</small></div>`}).join('')}
+const pillS=st=>{const m={paid:'ok',confirmed:'',pending:'w',matched:'ok',matching:'w',arrived:'ok',onway:'n',weighing:'w',gone:'ok',loading:'w',done:'ok',next:'r',later:'n'};return `<span class="pill ${m[st]??''}">${t(st)}</span>`};
+
+const V={
+dash(){return head(`${t('greet')}, KDS-014`,t('farmSub'),`<span class="pill ok"><i class="dot"></i>${t('online')}</span>`)+
+ `<div class="alert">${ic('alert')}<div><b>${t('blightT')}</b><p>${t('blightD')}</p></div><button class="btn sm" data-go="plan">${t('openPlan')}</button></div>
+ <div class="kpis">${SENS.map(sensorCard).join('')}</div>
+ <div class="g21"><div class="card"><div class="ch"><h3>${t('soilChart')}</h3><div class="leg"><span><i style="background:var(--blue)"></i>${t('soil')}</span><span><i style="background:var(--blue);opacity:.2"></i>${t('band')}</span><span><i style="background:var(--red)"></i>${t('irr')}</span></div></div>${fig('soil',drawSoil,270)}</div>
+ <div class="card ai"><div class="aihead">${ic('spark')}<h3>${t('aiSays')}</h3></div><p>${t('aiMsg')}</p><button class="btn ghost sm" data-go="advisor">${t('askMore')}</button><hr><div class="k">${t('harvest')}</div><div class="big">${t('harvestV')}</div><div class="k">${t('soldAhead')}</div><b>${t('contractV')}</b></div></div>
+ <div class="card"><div class="ch"><h3>${t('weather')}</h3></div><div class="wx">${weather()}</div></div>`},
+field(){const b=S.bed,zone=i=>i<12?'A':i<18?'B':'C';
+ return head(t('fieldT'),t('fieldSub'))+`<div class="g21"><div class="card"><div class="ch"><h3>${t('mapT')}</h3><div class="scl">${t('dry')}<i></i>${t('wet')}</div></div>
+ <div class="beds">${BEDS.map((v,i)=>{const id=String.fromCharCode(65+Math.floor(i/6))+(i%6+1);return `<button class="bed${b===i?' sel':''}" data-bed="${i}" style="--m:${Math.max(0,Math.min(100,(v-26)/14*100)).toFixed(0)}%" aria-label="${t('bed')} ${id} ${v}%"><span>${id}</span><b>${v}%</b>${SBEDS.includes(i)?'<i class="sdot"></i>':''}</button>`}).join('')}</div>
+ <div class="zl"><span>${t('zone')} A · A1–B6</span><span>${t('zone')} B · C1–C6</span><span>${t('zone')} C · D1–D6</span></div>
+ <p style="margin-top:12px">${b==null?t('tapBed'):`<b>${t('bed')} ${String.fromCharCode(65+Math.floor(b/6))+(b%6+1)}</b> · ${BEDS[b]}% · ${t('zone')} ${zone(b)}${SBEDS.includes(b)?` · SM-0${SBEDS.indexOf(b)+1} ${t('sensorHere')}`:''}`}</p></div>
+ <div class="stack"><div class="card"><h3>${t('valves')}</h3>${['A','B','C'].map(z=>`<div class="vrow"><div><b>${t('zone')} ${z}</b><div class="k">${S.valves[z]?t('openNow'):t('closed')}</div></div><button class="sw" role="switch" aria-label="${t('zone')} ${z}" aria-checked="${S.valves[z]}" data-valve="${z}"><i></i></button></div>`).join('')}</div>
+ <div class="card"><h3>${t('rules')}</h3>${[1,2,3,4].map(i=>`<div class="vrow"><div class="rule"><span class="if">${t('if')}</span> ${t('r'+i+'i')} <span class="then">${t('then')}</span> ${t('r'+i+'t')}</div><button class="sw" role="switch" aria-label="${t('rules')} ${i}" aria-checked="${!!S.rules[i-1]}" data-rule="${i-1}"><i></i></button></div>`).join('')}<p class="k" style="margin-top:8px">${t('illus')}</p></div></div></div>`},
+advisor(){if(!S.chat.length)S.chat=[{me:0,k:'hello'}];
+ return head(t('advT'),t('advSub'),`<span class="pill">${ic('shield')}BM · EN</span>`)+`<div class="card"><div class="chat" id="chat">${S.chat.map(m=>`<div class="msg ${m.me?'me':''}">${m.img?`<img src="${m.img}" alt="">`:esc(m.k?t(m.k):m.txt)}${!m.me&&m.src?`<div class="src">${t('src')}</div>`:''}</div>`).join('')}${S.typing?'<div class="msg typing"><i></i><i></i><i></i></div>':''}</div>
+ <div class="chips">${['q1','q2','q3'].map(q=>`<button class="chip" data-q="${q}">${t(q)}</button>`).join('')}</div>
+ <form class="ask" id="askForm"><label class="btn ghost fileb" style="margin:0">${ic('camera')}<span>${t('photo')}</span><input type="file" id="photo" accept="image/*"></label><input id="q" aria-label="${t('typeQ')}" placeholder="${t('typeQ')}" autocomplete="off"><button class="btn">${t('send')}</button></form></div>`},
+plan(){const soil=[['ph','6.2',62,'good'],['nN','18 mg/kg',35,'low'],['nP','42 mg/kg',66,'good'],['nK','160 mg/kg',70,'good'],['ec','1.8 mS/cm',55,'good']];
+ const rows=[['W47','st_t','f1','done'],['W48','st_e','f2','done'],['W49','st_h','f3','next'],['W50','st_v','f4','later']];
+ return head(t('planT'),t('planSub'))+`<div class="g21"><div class="card scroll"><table><thead><tr><th>${t('week')}</th><th>${t('stage')}</th><th>${t('feed')}</th><th>${t('status')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="num" style="text-align:left">${r[0]}</td><td><b>${t(r[1])}</b></td><td>${t(r[2])}</td><td>${pillS(r[3])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>${t('soilTest')}</h3>${soil.map(s=>`<div class="vrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${t(s[0])}</span><b class="num">${s[1]}</b></div><div class="prog"><div class="meter"><i class="${s[3]==='low'?'warn':''}" style="width:${s[2]}%"></i></div><span class="pill ${s[3]==='low'?'r':'ok'}">${t(s[3])}</span></div></div>`).join('')}</div></div>`},
+market(){return head(t('mktT'),t('mktSub'))+`<div class="kpis"><div class="card"><span class="k">${t('paidSeason')}</span><div class="v">${rm(3168)}</div>${spark([0,0,820,820,1600,2210,2210,3168],'var(--ok)')}</div><div class="card"><span class="k">${t('dueWeek')}</span><div class="v">${rm(1302)}</div><div class="k">${t('pending')}</div></div><div class="card"><span class="k">${t('contracted')}</span><div class="v">1.8<small> t</small></div><div class="k">W50 · FAMA + hotel</div></div></div>
+ <div class="g11"><div class="card"><h3>${t('lastPay')}</h3><div class="steps">${[['s_del','25 Nov'],['s_grd','25 Nov'],['s_acc','25 Nov'],['s_paid','28 Nov']].map(s=>`<div class="step done"><i></i><b>${t(s[0])}</b><small>${s[1]}</small></div>`).join('')}</div><p class="k" style="margin-top:14px">${t('mktSub')}</p></div>
+ <div class="card"><h3>${t('offers')}</h3>${S.offers.map((o,i)=>`<div class="offer"><div><b>${o.b}</b><span class="k">${t(o.c)} · ${f0(o.kg)} kg · ${o.w} · <b>${rm(o.p)}/kg</b></span></div>${o.acc?`<span class="pill ok">${ic('check')}${t('accepted')}</span>`:`<button class="btn sm" data-offer="${i}">${t('accept')}</button>`}</div>`).join('')}</div></div>
+ <div class="card scroll"><h3 style="margin-bottom:8px">${t('salesH')}</h3><table><thead><tr><th>${t('buyerC')}</th><th>${t('crop')}</th><th class="num">${t('qty')}</th><th class="num">${t('price')}</th><th>${t('week')}</th><th>${t('status')}</th></tr></thead><tbody>${S.sales.map(r=>`<tr><td>${r[0]}</td><td>${t(r[1])}</td><td class="num">${f0(r[2])} kg</td><td class="num">${rm(r[3])}</td><td>${r[4]}</td><td>${pillS(r[5])}</td></tr>`).join('')}</tbody></table></div>`},
+supply(){return head(t('supT'),t('supSub'),`<button class="btn" data-act="order">${ic('plus')}${t('newOrder')}</button>`)+`<div class="kpis"><div class="card"><span class="k">${t('avail')}</span><div class="v">3,860<small> t</small></div>${spark([3.1,3.3,3.2,3.5,3.6,3.86])}</div><div class="card"><span class="k">${t('ctr')}</span><div class="v">72%</div><div class="meter"><i style="width:72%"></i></div></div><div class="card"><span class="k">${t('gA')}</span><div class="v">81%</div><div class="meter"><i style="width:81%"></i></div></div><div class="card"><span class="k">${t('farmsN')}</span><div class="v">186</div><div class="k">5 ${S.lang==='ms'?'daerah':'districts'}</div></div></div>
+ <div class="card"><div class="ch"><div class="chips" style="margin:0">${['all',...CROPS].map(c=>`<button class="chip" data-crop="${c}" aria-pressed="${S.cropF===c}">${t(c)}</button>`).join('')}</div><div class="leg">${CROPS.map((c,i)=>`<span><i style="background:${CCOL[i]}"></i>${t(c)}</span>`).join('')}</div></div>${fig('sup',drawSupply,320)}</div>`},
+prices(){const avg=SPOT.reduce((a,b)=>a+b)/SPOT.length;return head(t('prT'),t('prSub'))+`<div class="kpis"><div class="card"><span class="k">${t('ctrP')}</span><div class="v">${rm(2.4)}</div></div><div class="card"><span class="k">${t('spotAvg')}</span><div class="v">${rm(avg)}</div></div><div class="card"><span class="k">${t('spotRange')}</span><div class="v">${rm(1.6)}–${(3.2).toFixed(2)}</div></div></div>
+ <div class="card"><div class="ch"><h3>${t('prT')}</h3><div class="leg"><span><i style="background:var(--blue)"></i>${t('fx')}</span><span><i style="background:var(--s5)"></i>${t('spot')}</span></div></div>${fig('pr',drawPrices,300)}</div>`},
+orders(){return head(t('oT'),t('oSub'),`<button class="btn" data-act="order">${ic('plus')}${t('newOrder')}</button>`)+`<div class="card scroll"><table><thead><tr><th>${t('crop')}</th><th class="num">${t('kg')}</th><th>${t('dw')}</th><th>${t('fulfil')}</th><th>${t('status')}</th></tr></thead><tbody>${S.orders.map(o=>`<tr><td><b>${t(o.c)}</b></td><td class="num">${f0(o.kg)}</td><td>${o.w}</td><td><div class="prog"><div class="meter"><i style="width:${o.f}%"></i></div><span class="num">${o.f}%</span></div></td><td>${pillS(o.st)}${o.st==='matched'?` <span class="k">${o.n} ${t('farmsW')}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`},
+trace(){const ev=[['ev1','14 Oct'],['ev2','21 Oct'],['ev2','4 Nov'],['ev3','26 Nov',1],['ev4','2 Dec'],['ev5','2 Dec'],['ev6','3 Dec']];
+ return head(t('trT'),t('trSub'))+`<form class="card ask" id="trForm" style="margin-bottom:14px">${ic('qr')}<input id="bc" value="${esc(S.batch)}" aria-label="${t('trT')}"><button class="btn">${t('lookup')}</button></form>`+(S.batchOk?
+ `<div class="g21"><div class="card"><div class="ch"><h3>${esc(S.batch)}</h3><span class="pill ok">${t('s_grd')}</span></div><div class="row" style="margin-bottom:16px"><div><span class="k">${t('crop')}</span><div><b>${t('cabbage')}</b></div></div><div><span class="k">${t('qty')}</span><div><b>1,280 kg</b></div></div><div><span class="k">${t('farmId')}</span><div><b>KDS-014 · Kundasang</b></div></div><div><span class="k">${t('hubN')}</span><div><b>Ranau</b></div></div></div>
+ <ul class="tl">${ev.map(e=>`<li class="${e[2]?'r':''}"><i></i><b>${t(e[0])}</b><small>${e[1]}</small></li>`).join('')}</ul></div>
+ <div class="card"><h3>${t('sensRec')}</h3><div class="vrow"><span>${t('inBand')}</span><b class="num">94%</b></div><div class="vrow"><span>${t('sprays')}</span><b class="num">2</b></div><div class="vrow"><span>${t('coldMax')}</span><b class="num">5.1°C</b></div><p class="k" style="margin-top:12px;display:flex;gap:8px">${ic('shield')}${t('priv')}</p></div></div>`:`<div class="empty"><div>${ic('search')}<p>${t('notFound')}</p></div></div>`)},
+queue(){const a=[['KDS-014','cabbage','1,320 kg','08:10','arrived'],['KDS-022','cabbage','980 kg','08:45','arrived'],['RNU-007','cabbage','1,150 kg','10:05','weighing'],['KDS-031','tomato','420 kg','11:20','onway'],['RNU-012','ginger','600 kg','12:10','onway']];
+ return head(t('qT'),t('qSub'))+`<div class="kpis"><div class="card"><span class="k">${t('recv')}</span><div class="v">6,840<small> kg</small></div>${spark([0,1.3,2.3,3.4,4.6,5.9,6.84])}</div><div class="card"><span class="k">${t('rcpt')}</span><div class="v">9</div></div><div class="card"><span class="k">${t('gA')}</span><div class="v">84%</div><div class="meter"><i style="width:84%"></i></div></div><div class="card"><span class="k">${t('nextL')}</span><div class="v">14:00</div><div class="k">SAB 4821 K</div></div></div>
+ <div class="card scroll"><h3 style="margin-bottom:8px">${t('arr')}</h3><table><thead><tr><th>${t('farm')}</th><th>${t('crop')}</th><th class="num">${t('qty')}</th><th class="num">${t('eta')}</th><th>${t('status')}</th></tr></thead><tbody>${a.map(r=>`<tr><td><b>${r[0]}</b></td><td>${t(r[1])}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td>${pillS(r[4])}</td></tr>`).join('')}</tbody></table></div>`},
+weigh(){const r=S.receipt;return head(t('wT'),t('qT'))+`<div class="g11"><form class="card" id="wForm"><label for="wf" style="margin-top:0">${t('farm')}</label><select id="wf"><option>RNU-007</option><option>KDS-031</option><option>RNU-012</option></select>
+ <label>${t('scaleL')}</label><div class="scale"><div><b id="sc">${S.gross.toFixed(1)}</b><small>${S.gross?t('stable'):'—'}</small></div><button type="button" class="btn sm" data-act="scale">${ic('scale')}${t('readScale')}</button></div>
+ <label for="wc">${t('crates')}</label><input id="wc" type="number" min="0" value="48">
+ <label>${t('grade')}</label><div class="seg">${[['A','s_grd'],['B','gB'],['R','rej']].map(g=>`<button type="button" data-grade="${g[0]}" aria-pressed="${S.grade===g[0]}">${g[0]==='A'?(S.lang==='ms'?'Gred A':'Grade A'):t(g[1])}</button>`).join('')}</div>
+ <label>${t('gPhoto')}</label><label class="btn ghost fileb" style="margin:0;width:100%">${ic('camera')}<span id="gpn">${t('gPhoto')}</span><input type="file" id="gp" accept="image/*"></label>
+ <button class="btn wide" ${S.gross?'':'disabled'}>${ic('doc')}${t('issue')}</button></form>
+ ${r?`<div class="receipt"><div class="ch"><h3>${t('receipt')} #${r.no}</h3>${ic('qr')}</div><div class="ln"><span>${t('farm')}</span><b>${r.farm}</b></div><div class="ln"><span>${t('gross')}</span><b class="num">${r.gross.toFixed(1)} kg</b></div><div class="ln"><span>${t('grade')}</span><b>${r.g}</b></div><div class="ln"><span>${t('net')}</span><b class="num">${f0(r.net)} kg</b></div><div class="ln"><span>${t('amount')}</span><b class="num">${rm(r.amt)}</b></div><div class="ln"><span>${t('payBy')}</span><b>${r.pay}</b></div><p class="k" style="margin-top:10px;display:flex;gap:8px">${ic('check')}${t('sentF')}</p></div>`:`<div class="empty"><div>${ic('doc')}<p>${t('noRcpt')}</p></div></div>`}</div>`},
+dispatch(){return head(t('dT'),t('dSub'))+`<div class="card">${S.lorries.map((l,i)=>`<div class="lorry"><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${l.pl}</b>${pillS(l.st)}</div><div class="k">${t('dest')}: ${l.d} · ${t('dep')} ${l.dep} · ${t('cold')} ${l.t}</div><div class="prog" style="max-width:360px;margin-top:6px"><span class="k">${t('load')}</span><div class="meter"><i style="width:${l.l}%"></i></div><span class="num">${l.l}%</span></div></div>${l.st==='loading'?`<button class="btn sm" data-lorry="${i}">${ic('truck')}${t('dBtn')}</button>`:''}</div>`).join('')}</div>`},
+overview(){const k=[['k1','2,000',[1.2,1.4,1.5,1.7,1.8,2]],['k2','3,860 t',[3.1,3.3,3.2,3.5,3.6,3.86]],['k3','72%',[58,61,64,66,70,72]],['k4','98.6%',[97.8,98.1,98,98.4,98.5,98.6]]];const d=[['Ranau',1450],['Keningau',820],['Tambunan',640],['Kota Belud',560],['Tenom',430],['Papar',390]];
+ return head(t('minT'),t('minSub'),`<span class="pill r">${t('concept')}</span>`)+`<div class="kpis">${k.map(x=>`<div class="card"><span class="k">${t(x[0])}</span><div class="v">${x[1]}</div>${spark(x[2])}</div>`).join('')}</div>
+ <div class="g21"><div class="card"><div class="ch"><h3>${t('demT')}</h3><div class="leg"><span><i style="background:var(--blue)"></i>${t('fc')}</span><span><i style="background:var(--red)"></i>${t('dem')}</span></div></div>${fig('dm',drawDemand,280)}</div>
+ <div class="card"><h3 style="margin-bottom:8px">${t('byD')}</h3><div class="bars">${d.map(([n,v])=>`<div class="bar"><span>${n}</span><div class="t"><i style="width:${v/1450*100}%"></i></div><span class="num">${f0(v)}</span></div>`).join('')}</div></div></div>
+ <div class="card"><h3 style="margin-bottom:4px">${t('topAl')}</h3>${['al1','al4'].map((a,i)=>`<div class="al">${ic('alert')}<div>${t(a)}</div><span class="pill ${i?'w':'r'}">${t(i?'med':'hi')}</span></div>`).join('')}</div>`},
+network(){const g=[['GW-KDS-03','Kundasang',46,'fib','-96 dBm'],['GW-RNU-01','Ranau',52,'fib','-101 dBm'],['GW-KGU-02','Keningau',38,'fib','-99 dBm'],['GW-TBN-01','Tambunan',41,'fib','-104 dBm'],['GW-TBN-04','Tambunan',29,'fb4g','-108 dBm']];
+ return head(t('nT'),t('nSub'))+`<div class="kpis"><div class="card"><span class="k">${t('sensOn')}</span><div class="v">11,840</div><div class="k">99.1%</div></div><div class="card"><span class="k">${t('gwUp')}</span><div class="v">38<small> / 38</small></div><div class="k">1 ${t('fb4g')}</div></div><div class="card"><span class="k">${t('upl')}</span><div class="v">1.14<small> M</small></div>${spark(sp(16,10,1.2))}</div><div class="card"><span class="k">${t('lat')}</span><div class="v">1.8<small> s</small></div><div class="k">LoRaWAN AS923</div></div></div>
+ <div class="card" style="margin-bottom:14px">${fig('net',drawNet,280)}</div>
+ <div class="card scroll"><table><thead><tr><th>${t('gw')}</th><th>${t('site')}</th><th class="num">${t('dev')}</th><th>${t('link')}</th><th class="num">RSSI</th><th>${t('status')}</th></tr></thead><tbody>${g.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num">${r[2]}</td><td>${r[3]==='fib'?t('fib'):`<span class="pill w">${t('fb4g')}</span>`}</td><td class="num">${r[4]}</td><td><span class="pill ok">${t('up')}</span></td></tr>`).join('')}</tbody></table></div>`},
+pilot(){const c=[['veg','Kundasang · Ranau',15],['chilli','Keningau',10],['ginger','Tambunan',10],['paddy','Tambunan',5]];
+ return head(t('pT'),t('pSub'),`<span class="pill">${ic('clock')}3 / 12</span>`)+`<div class="crop">${c.map(x=>`<div class="card"><span class="k">${x[1]}</span><h3 style="margin-top:4px">${t(x[0])}</h3><b class="v">${x[2]}</b><span class="k">${t('enrolled')}</span></div>`).join('')}<div class="card" style="background:var(--panel2)"><span class="k">${t('ctrlD')}</span><h3 style="margin-top:4px">${t('ctrlF')}</h3><b class="v">20</b></div></div>
+ <div class="g11"><div class="card"><h3>${t('madaT')}</h3><p class="k" style="margin-bottom:16px">${t('madaSub')}</p><div class="dumb"><div class="db"><b>${t('lot1')}</b><div class="t"><i style="width:100%;background:var(--ok)"></i></div><b class="num">1,217 kg</b></div><div class="db"><span>${t('lot2')}</span><div class="t"><i style="width:${889/1217*100}%;background:var(--s5)"></i></div><b class="num">889 kg</b></div></div><div style="display:flex;align-items:baseline;gap:12px;margin-top:18px;flex-wrap:wrap"><span class="hero">+37%</span><span>${t('more')} · 5.8 t/ha</span></div></div>
+ <div class="card"><h3 style="margin-bottom:8px">${t('progT')}</h3>${[['m1',100,'40 / 40'],['m2',96,'96%'],['m3',78,'31 / 40']].map(m=>`<div class="vrow" style="display:block"><div style="display:flex;justify-content:space-between"><span>${t(m[0])}</span><b class="num">${m[2]}</b></div><div class="meter"><i style="width:${m[1]}%"></i></div></div>`).join('')}</div></div>`},
+alerts(){const a=[['al1','hi','Ranau','08:40'],['al4','med','Tambunan','07:15'],['al2','med','Keningau','06:50'],['al3','lo','Tambunan','05:30']];
+ return head(t('alT'),t('alSub'))+`<div class="card">${a.map(x=>`<div class="al"><span class="pill ${x[1]==='hi'?'r':x[1]==='med'?'w':'n'}">${t(x[1])}</span><div><div>${t(x[0])}</div><span class="k">${x[2]} · ${x[3]}</span></div>${S.notified[x[0]]?`<span class="pill ok">${ic('check')}${t('notified')}</span>`:`<button class="btn sm ghost" data-notify="${x[0]}">${t('notify')}</button>`}</div>`).join('')}</div>`}
+};
+
+/* render */
+function langs(){document.querySelectorAll('[data-lang]').forEach(el=>{el.innerHTML=[['en','EN'],['ms','BM']].map(([c,l])=>`<button type="button" data-l="${c}" aria-pressed="${S.lang===c}">${l}</button>`).join('')})}
+function statics(){document.documentElement.lang=S.lang==='ms'?'ms':'en';document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));langs();
+ $('secure').innerHTML=ic('shield')+`<span>${t('secure')}</span>`;$('srch').placeholder=t('searchPh');$('out').setAttribute('aria-label',t('signout'));$('out').title=t('signout');$('bell').setAttribute('aria-label',t('notif'));
+ $('pillars').innerHTML=[['p_sense','radio'],['p_grow','leaf'],['p_adv','spark'],['p_sell','cart']].map(([k,i])=>`<div class="pil">${ic(i)}<div><b>${t(k)}</b><span>${t(k+'D')}</span></div></div>`).join('')}
+function roles(){$('roles').innerHTML=ROLES.map(r=>`<button type="button" class="role" data-role="${r.id}" aria-pressed="${S.role===r.id}">${ic(r.icon)}<div><strong>${t(r.id)}</strong><span>${t(r.id+'D')}</span></div></button>`).join('');$('user').value=ROLES.find(r=>r.id===S.role).user}
+const role=()=>ROLES.find(r=>r.id===S.role);
+function render(){const r=role();$('whoName').textContent=r.name;$('whoRole').textContent=t(r.id);$('av').textContent=r.ini;
+ $('nav').innerHTML=`<div class="navlbl">${t('menu')}</div>`+r.tabs.map(([k,i])=>`<button data-tab="${k}" aria-current="${S.tab===k}">${ic(i)}<span>${t(k)}</span></button>`).join('')+`<div class="netcard"><b><i class="dot"></i>${t('gwName')}</b>${t('gwSub')} <span data-live="sync">${S.sync}</span>${t('sAgo')}</div>`;
+ for(const k in CH)delete CH[k];ro.disconnect();
+ $('main').innerHTML=`<div class="wrap">${V[S.tab]()}<p class="sample">${ic('doc')}${t('sample')}</p></div>`;
+ statics();document.querySelectorAll('svg[data-k]').forEach(s=>ro.observe(s));const c=$('chat');if(c)c.scrollTop=c.scrollHeight}
+function go(tab){S.tab=tab;$('drop').classList.add('hide');render();$('main').scrollTop=0}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.innerHTML=ic('check')+`<span>${esc(msg)}</span>`;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3600)}
+let onOk=null;
+function modal(html,ok){$('mbox').innerHTML=html;$('modal').classList.remove('hide');onOk=ok;const f=$('mbox').querySelector('input,select,button.btn:not(.ghost)');if(f)f.focus()}
+function closeModal(){$('modal').classList.add('hide');onOk=null}
+function payDate(){const d=new Date();let n=0;while(n<3){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return d.toLocaleDateString(S.lang==='ms'?'ms-MY':'en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function reply(k,delay=1100){S.typing=true;render();setTimeout(()=>{S.typing=false;S.chat.push({me:0,k,src:k!=='fallback'});if(S.tab==='advisor')render()},delay)}
+function drop(){const d=$('drop');if(!d.classList.contains('hide')){d.classList.add('hide');return}
+ d.innerHTML=`<h4>${t('notif')}</h4>`+NOTI[S.role].map((k,i)=>`<div class="n">${ic(i?'bell':'alert')}<div>${t(k)}<small>${[4,26,58][i]} ${t('mins')}</small></div></div>`).join('');d.classList.remove('hide');$('bellN').classList.add('hide')}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('modal')){closeModal();return}
+ const b=e.target.closest('button,[data-go]');
+ if(!e.target.closest('#drop,#bell'))$('drop').classList.add('hide');
+ if(!e.target.closest('.srch'))$('srchList').classList.add('hide');
+ if(!b)return;const ds=b.dataset;
+ if(ds.l){S.lang=ds.l;try{localStorage.setItem('fx-lang',S.lang)}catch(_){}if($('app').classList.contains('hide')){statics();roles()}else render();return}
+ if(ds.role){S.role=ds.role;roles();return}
+ if(ds.tab){go(ds.tab);return}
+ if(ds.go){go(ds.go);return}
+ if(b.id==='bell'){drop();return}
+ if(b.id==='forgot'){toast(t('forgotT'));return}
+ if(b.id==='out'){$('app').classList.add('hide');$('login').classList.remove('hide');$('goBtn').disabled=false;$('goBtn').innerHTML=`<span data-t="signin">${t('signin')}</span>`;statics();roles();return}
+ if(ds.m==='x'){closeModal();return}
+ if(ds.m==='ok'){if(onOk)onOk();return}
+ if(ds.q){S.chat.push({me:1,k:ds.q});reply('a'+ds.q.slice(1));return}
+ if(ds.bed){S.bed=+ds.bed;render();return}
+ if(ds.valve){const z=ds.valve,open=!S.valves[z];modal(`<h3>${t(open?'vOpenQ':'vCloseQ')} · ${t('zone')} ${z}</h3><p class="k">${t('vTxt')}</p><div class="mact"><button class="btn ghost" data-m="x">${t('cancel')}</button><button class="btn" data-m="ok">${t('confirm')}</button></div>`,()=>{S.valves[z]=open;closeModal();render();toast(`${t('vSent')} ${z}`)});return}
+ if(ds.rule){const i=+ds.rule;S.rules[i]=S.rules[i]?0:1;render();toast(t(S.rules[i]?'ruleOn':'ruleOff'));return}
+ if(ds.offer){const o=S.offers[+ds.offer];o.acc=true;S.sales.unshift(['Hotel group, Kota Kinabalu'===o.b?o.b:o.b,o.c,o.kg,o.p,o.w,'confirmed']);render();toast(t('accT'));return}
+ if(ds.crop){S.cropF=ds.crop;render();return}
+ if(ds.act==='order'){modal(`<h3>${t('ordT')}</h3><p class="k">${t('ordSub')}</p><form id="ordForm"><label for="oc">${t('crop')}</label><select id="oc">${CROPS.map(c=>`<option value="${c}">${t(c)}</option>`).join('')}</select><div class="row"><div><label for="ok">${t('kg')}</label><input id="ok" type="number" min="50" step="50" value="1000"></div><div><label for="ow">${t('dw')}</label><select id="ow">${WKS.map(w=>`<option>${w}</option>`).join('')}</select></div></div><div class="row"><div><label for="og">${t('grade')}</label><select id="og"><option>A</option><option>B</option></select></div><div><label for="op">${t('maxP')}</label><input id="op" type="number" step="0.05" value="2.50"></div></div><div class="mact"><button type="button" class="btn ghost" data-m="x">${t('cancel')}</button><button class="btn">${t('place')}</button></div></form>`);return}
+ if(ds.act==='scale'){const target=1150+Math.round(rnd()*250)+rnd();const el=$('sc');const t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/900);const v=target*(1-Math.pow(1-p,3))+(p<1?(rnd()-.5)*20:0);el.textContent=v.toFixed(1);if(p<1)requestAnimationFrame(step);else{S.gross=target;render()}};RM?(S.gross=target,render()):requestAnimationFrame(step);return}
+ if(ds.grade){S.grade=ds.grade;render();return}
+ if(ds.lorry){S.lorries[+ds.lorry].st='gone';render();toast(t('dToast'));return}
+ if(ds.notify){S.notified[ds.notify]=1;render();toast(t('nToast'));return}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='loginForm'){const b=$('goBtn');b.disabled=true;b.innerHTML=`<i class="spin"></i><span>${t('signingIn')}</span>`;setTimeout(()=>{S.tab=role().tabs[0][0];$('login').classList.add('hide');$('app').classList.remove('hide');$('bellN').classList.remove('hide');render()},RM?0:700);return}
+ if(f.id==='askForm'){const q=$('q').value.trim();if(!q)return;S.chat.push({me:1,txt:q});const lq=q.toLowerCase();reply(/spot|bintik|brown|perang|daun|leaf/.test(lq)?'a1':/baja|fertil|feed/.test(lq)?'a2':/sell|jual|harvest|tuai/.test(lq)?'a3':'fallback');return}
+ if(f.id==='ordForm'){const o={c:$('oc').value,kg:Math.max(50,+$('ok').value||0),w:$('ow').value,f:0,st:'matching',n:0};S.orders.unshift(o);closeModal();S.tab='orders';render();toast(t('ordToast'));setTimeout(()=>{o.st='matched';o.n=3+Math.floor(rnd()*6);o.f=Math.min(100,Math.round(30+rnd()*40));if(S.tab==='orders')render()},1800);return}
+ if(f.id==='trForm'){S.batch=$('bc').value.trim().toUpperCase();S.batchOk=/^FX-[A-Z]{3}\d{3}-W\d{1,2}/.test(S.batch);render();return}
+ if(f.id==='wForm'){if(!S.gross)return;const cr=Math.max(0,+$('wc').value||0),g=S.grade;const net=g==='R'?0:Math.max(0,S.gross-cr*1.5);const pr=g==='A'?2.4:1.9;
+  S.receipt={no:'RNU-'+(4800+Math.floor(rnd()*199)),farm:$('wf').value,gross:S.gross,g:g==='A'?(S.lang==='ms'?'Gred A':'Grade A'):t(g==='B'?'gB':'rej'),net,amt:net*pr,pay:payDate()};S.gross=0;render();toast(t('rcT'))}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='photo'&&e.target.files[0]){S.chat.push({me:1,img:URL.createObjectURL(e.target.files[0])});reply('photoReply',1600)}
+ if(e.target.id==='gp'&&e.target.files[0]){$('gpn').textContent=e.target.files[0].name}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('drop').classList.add('hide')}});
+$('srch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),ul=$('srchList');if(!q){ul.classList.add('hide');return}
+ const m=role().tabs.filter(([k])=>t(k).toLowerCase().includes(q)||D.en[k].toLowerCase().includes(q));
+ ul.innerHTML=m.length?m.map(([k,i])=>`<li><button data-tab="${k}">${t(k)}</button></li>`).join(''):`<li style="padding:10px" class="k">${t('noRes')}</li>`;ul.classList.remove('hide')});
+$('srch').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('srchList').querySelector('button');if(b){go(b.dataset.tab);e.target.value='';$('srchList').classList.add('hide')}}});
+
+setInterval(()=>{if($('app').classList.contains('hide'))return;S.sync++;
+ if(S.sync>=5){S.sync=0;const s=S.sen;s.soil=Math.max(28,Math.min(40,s.soil+(rnd()-.5)*.8));s.hum=Math.max(84,Math.min(91,s.hum+(rnd()-.5)*.6));s.leaf=Math.min(5.6,s.leaf+.02);s.air=Math.max(19,Math.min(23,s.air+(rnd()-.5)*.2));s.ec=Math.max(1.6,Math.min(2,s.ec+(rnd()-.5)*.04));
+  SENS.forEach(([k,,,mn,mx])=>{const el=document.querySelector(`[data-live="${k}"]`);if(el)el.textContent=fmtS(k,s[k]);const m=document.querySelector(`[data-meter="${k}"]`);if(m)m.style.width=Math.min(100,(s[k]-mn)/(mx-mn)*100)+'%'})}
+ const sy=document.querySelector('[data-live="sync"]');if(sy)sy.textContent=S.sync},1000);
+
+/* login art + counters */
+(()=>{const c=300,R=250;let s='<defs><radialGradient id="wfade" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="wm"><rect width="600" height="600" fill="url(#wfade)"/></mask></defs><g mask="url(#wm)">';
+ for(let y=-30;y<630;y+=60)for(let x=(Math.round(y/60)%2?30:0);x<630;x+=60)s+=`<path d="M${x} ${y-24}L${x+24} ${y}L${x} ${y+24}L${x-24} ${y}Z" fill="none" stroke="#4DBDF0" stroke-opacity=".16" stroke-width="1.4"/>`;
+ const rh=r=>`M${c} ${c-r}L${c+r} ${c}L${c} ${c+r}L${c-r} ${c}Z`;const V=[[c,c-R*.82],[c+R*.82,c],[c,c+R*.82],[c-R*.82,c]];
+ for(let i=0;i<4;i++){const [x1,y1]=V[i],[x2,y2]=V[(i+1)%4];for(let k=0;k<9;k++){const ax=x1+(x2-x1)*k/9,ay=y1+(y2-y1)*k/9,bx=x1+(x2-x1)*(k+1)/9,by=y1+(y2-y1)*(k+1)/9,nx=by-ay,ny=-(bx-ax),L=Math.hypot(nx,ny);s+=`<path d="M${ax} ${ay}L${(ax+bx)/2-nx/L*14} ${(ay+by)/2-ny/L*14}L${bx} ${by}Z" fill="#EC001A" fill-opacity=".85"/>`}}
+ s+=`<path d="${rh(R*.95)}" fill="none" stroke="#4DBDF0" stroke-width="2.5" stroke-opacity=".7"/><path d="${rh(R*.66)}" fill="none" stroke="#4DBDF0" stroke-width="6" stroke-dasharray="0.1 13" stroke-linecap="round"/><path d="${rh(R*.5)}" fill="#EC001A" fill-opacity=".14" stroke="#EC001A" stroke-width="3"/>`;
+ [[0,-1],[1,0],[0,1],[-1,0]].forEach(([a,b])=>{s+=`<path d="M${c+a*R*.25} ${c+b*R*.25-26}l26 26l-26 26l-26-26z" fill="none" stroke="#4DBDF0" stroke-width="2.5"/>`});
+ s+=`<path d="${rh(R*.08)}" fill="#EC001A"/></g>`;$('weave').innerHTML=s;
+ document.querySelectorAll('[data-count]').forEach(el=>{const n=+el.dataset.count;if(RM){el.textContent=f0(n);return}const t0=performance.now();const st=now=>{const p=Math.min(1,(now-t0)/1400);el.textContent=f0(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})})();
+$('srchIc').innerHTML=ic('search');$('bellIc').innerHTML=ic('bell');$('outIc').innerHTML=ic('out');
+statics();roles();
+}
+</script>
+</body>
+</html>
